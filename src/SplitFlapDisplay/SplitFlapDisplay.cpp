@@ -1,7 +1,7 @@
 #include "SplitFlapDisplay.h"
 #include "SplitFlapModule.h"
 
-const int SplitFlapDisplay::numModules = 8;
+const int SplitFlapDisplay::numModules = 4; // TEMP: testing with modules 1-4 only (set back to 8 when all work)
 const uint8_t SplitFlapDisplay::moduleAddresses[] = {0x20,0x21,0x22,0x23,0x24,0x25,0x26,0x27}; // Module I2C Addresses, In Order
 
 //Solder the contacts on PCF8575 for these addresses
