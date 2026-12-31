@@ -24,28 +24,41 @@ SplitFlapModule::SplitFlapModule(uint8_t I2Caddress,int stepsPerFullRotation, in
 }
 
 void SplitFlapModule::writeIO(uint16_t data) {
-  Wire.beginTransmission(address);
-  Wire.write(data & 0xFF);       // Send lower byte
-  Wire.write((data >> 8) & 0xFF); // Send upper byte
-
-  byte error = Wire.endTransmission();
-  if (error == 0) {
-    // Serial.println("Data written successfully.");
-  } else {
-    static unsigned long lastErrorPrint[128] = {};
-    if (millis() - lastErrorPrint[address & 0x7F] > 1000) { // at most once per second per module
-      lastErrorPrint[address & 0x7F] = millis();
-      Serial.print("Error writing to module 0x");
-      Serial.print(address, HEX);
-      Serial.print(", code: ");
-      Serial.println(error);
-    }  // Error codes:
-                            // 0 = success
-                            // 1 = data too long to fit in transmit buffer
-                            // 2 = received NACK on transmit of address
-                            // 3 = received NACK on transmit of data
-                            // 4 = other error
+  // Retry a few times: a noisy or weak connection often fails once and works on the next try
+  const int maxAttempts = 3;
+  byte error = 0;
+  int attempt = 0;
+  for (attempt = 1; attempt <= maxAttempts; attempt++) {
+    Wire.beginTransmission(address);
+    Wire.write(data & 0xFF);        // Send lower byte
+    Wire.write((data >> 8) & 0xFF); // Send upper byte
+    error = Wire.endTransmission();
+    if (error == 0) break;
+    delayMicroseconds(200);
   }
+
+  // Count failures per module and report at most once per second
+  static unsigned long lastErrorPrint[128] = {};
+  static unsigned long retriedOk[128] = {};
+  static unsigned long failed[128] = {};
+  uint8_t a = address & 0x7F;
+  if (error == 0 && attempt > 1) retriedOk[a]++;
+  if (error != 0) failed[a]++;
+  if ((retriedOk[a] || failed[a]) && millis() - lastErrorPrint[a] > 1000) {
+    lastErrorPrint[a] = millis();
+    Serial.print("Module 0x");
+    Serial.print(address, HEX);
+    Serial.print(": ");
+    Serial.print(retriedOk[a]);
+    Serial.print(" writes needed a retry, ");
+    Serial.print(failed[a]);
+    Serial.print(" failed (last code ");
+    Serial.print(error);
+    Serial.println(")");
+    retriedOk[a] = 0;
+    failed[a] = 0;
+  }
+  // Error codes: 0 = success, 2 = no answer at this address, 3 = data not accepted, 4 = other (usually wiring/noise)
 }
 
 //Init Module, Setup IO Board
