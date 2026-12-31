@@ -17,7 +17,7 @@ const uint8_t SplitFlapDisplay::moduleAddresses[] = {0x20,0x21,0x22,0x23,0x24,0x
 // 0x27  | H  | H  | H
 
 const int SplitFlapDisplay::magnetPosition = 730; //position of character drum when the magnet is detected, this sets position 0 to be the blank flap
-const int SplitFlapDisplay::moduleOffsets[] = {0,0,-5,10,5,0,0,-15}; //Tuning offsets (55 steps per character) +ve values move backwards on the character drum, shift flaps upwards
+const int SplitFlapDisplay::moduleOffsets[] = {0,0,0,0,0,0,0,0}; //Tuning offsets (55 steps per character) +ve values move backwards on the character drum, shift flaps upwards
 
 const int SplitFlapDisplay::SDAPin = 8;                         // SDA pin
 const int SplitFlapDisplay::SCLPin = 9;                         // SCL pin
@@ -36,7 +36,7 @@ SplitFlapDisplay::SplitFlapDisplay() { //Constructor
 void SplitFlapDisplay::init() {
   
   Wire.begin(SDAPin,SCLPin);
-  Wire.setClock(400000);
+  Wire.setClock(100000); // 100 kHz: more reliable over a long chain of modules
 
   for (uint8_t i = 0; i < numModules; i++) {
     modules[i].init();

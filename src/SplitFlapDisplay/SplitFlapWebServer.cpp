@@ -167,6 +167,8 @@ bool SplitFlapWebServer::connectToWifi(){
     Serial.println(WiFi.localIP()); // Print IP address
     return true; 
   }
+  Serial.println("No saved Wi-Fi credentials.");
+  return false; // No saved credentials: caller starts the access point
 }
 
 void SplitFlapWebServer::startAccessPoint() {

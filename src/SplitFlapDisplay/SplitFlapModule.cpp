@@ -32,8 +32,14 @@ void SplitFlapModule::writeIO(uint16_t data) {
   if (error == 0) {
     // Serial.println("Data written successfully.");
   } else {
-    Serial.print("Error writing data, error code: ");
-    Serial.println(error);  // Error codes:
+    static unsigned long lastErrorPrint[128] = {};
+    if (millis() - lastErrorPrint[address & 0x7F] > 1000) { // at most once per second per module
+      lastErrorPrint[address & 0x7F] = millis();
+      Serial.print("Error writing to module 0x");
+      Serial.print(address, HEX);
+      Serial.print(", code: ");
+      Serial.println(error);
+    }  // Error codes:
                             // 0 = success
                             // 1 = data too long to fit in transmit buffer
                             // 2 = received NACK on transmit of address
